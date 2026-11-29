@@ -25,9 +25,11 @@ split:                       # stage 4 · docs/02-split-and-leakage.md
 features:
   # Variables resampled to 1 minute (mean/std/last). Revise after EDA (Sunday):
   # keep variables that are mostly present in most wells.
-  variables: [P-PDG, P-TPT, T-TPT, P-MON-CKP, T-JUS-CKP, P-JUS-CKGL, QGL]
+  # based on EDA, we get some variables that is >70% present in wells: T-TPT, P-TPT, P-ANULAR, P-PDG
+  variables: [P-PDG, P-TPT, T-TPT, P-ANULAR]
 
 baseline:                    # stage 5 · trailing z-score rule
+  # use P-TPT, P-PDG, T-TPT as baseline variables
   variables: [P-TPT, P-PDG, T-TPT]
   window: 60                 # minutes of history for the trailing mean/std
 

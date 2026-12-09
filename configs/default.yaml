@@ -31,6 +31,9 @@ features:
 baseline:                    # stage 5 · trailing z-score rule
   # use P-TPT, P-PDG, T-TPT as baseline variables
   variables: [P-TPT, P-PDG, T-TPT]
+
+  # based on temuan di EDA-GUIDE-P1.md, P-PDG hanya ada kebanyakan di event 3 (97%), tapi 8% di event 0.
+
   window: 60                 # minutes of history for the trailing mean/std
 
 alert:                       # same rule for baseline and model (framing doc)

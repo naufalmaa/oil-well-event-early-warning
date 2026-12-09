@@ -50,7 +50,13 @@ extend-include = ["*.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "PD", "NPY"]
-ignore = []
+# PD010 (.unstack -> pivot_table) and PD901 (name `df`) are style opinions, not bugs.
+ignore = ["PD010", "PD901"]
+
+[tool.ruff.lint.per-file-ignores]
+# Notebooks are exploration: long lines, one-liners and quick `open()` are fine there.
+# src/ and tests/ keep the full rule set.
+"*.ipynb" = ["E501", "E702", "B023", "SIM115"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

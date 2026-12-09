@@ -26,11 +26,11 @@ features:
   # Variables resampled to 1 minute (mean/std/last). Revise after EDA (Sunday):
   # keep variables that are mostly present in most wells.
   # based on EDA, we get some variables that is >70% present in wells: T-TPT, P-TPT, P-ANULAR, P-PDG
-  variables: [P-PDG, P-TPT, T-TPT, P-ANULAR]
+  variables: [P-TPT, T-TPT, P-ANULAR]
 
 baseline:                    # stage 5 · trailing z-score rule
   # use P-TPT, P-PDG, T-TPT as baseline variables
-  variables: [P-TPT, P-PDG, T-TPT]
+  variables: [P-TPT, T-TPT, P-ANULAR]
 
   # based on temuan di EDA-GUIDE-P1.md, P-PDG hanya ada kebanyakan di event 3 (97%), tapi 8% di event 0.
 

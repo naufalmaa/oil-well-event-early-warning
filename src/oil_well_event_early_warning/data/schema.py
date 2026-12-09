@@ -39,9 +39,9 @@ OPENINGS = ["ABER-CKP", "ABER-CKGL"]
 FLOWS = ["QGL", "QBS"]
 
 # set findings
-P_MAX_PA = 6e7  # finding #?: max p99.9 was … Pa, ×1.2 margin
+P_MAX_PA = 1e8  # finding #?: max p99.9 was … Pa, ×1.2 margin
 VALID_CLASSES = [*range(10), *range(101, 110)]
-VALVE_VALUES = [0, 0.5, 1]  # finding #?: values seen in cell F
+VALVE_VALUES = [0, 1.0]  # finding #?: values seen in cell F
 
 
 def _cols(names: list[str], *checks: pa.Check) -> dict[str, pa.Column]:

@@ -1,42 +1,50 @@
-# Data card: 3M DDataset 2.0.0 (Petrobras)
+# Data card: 3W Dataset 2.0.0 (Petrobras)
 
 Format inspired by *Datasheets for Datasets* (Gebru et al.): https://arxiv.org/abs/1803.09010
+All numbers below are for the **real** instances we use (simulated and hand-drawn instances are excluded), computed in `notebooks/01-eda.ipynb`.
 
 | Field | Value |
 |---|---|
 | Source | https://github.com/petrobras/3W |
 | Licence | CC BY 4.0 (data), Apache 2.0 (toolkit) |
-| Owner / attribution text | Petrobras, 3W Dataset 2.0.0 (Vargas et al.) |
-| Version / download date | 2.0.0 (dataset.ini), downloaded 23 Nov 2026 |
-| SHA-256 of raw files | see `configs/default.yaml` |
-| Rows × columns | |
-| Time span | |
-| Sampling frequency | 1 Hz |
-| Units (assets, wells, machines) | 	27 sensors: pressures [Pa], temperatures [°C], flows [m³/s], choke openings [%], valve states [0/0.5/1] |
-| Labels: what, by whom, how | class: 0 normal, 1–9 event steady state, 101–109 transient (offset 100; events 3 and 4 have none). state: well operating status (0 open, 1 shut-in, …) |
+| Attribution | Petrobras, 3W Dataset 2.0.0 (Vargas et al., 2019, https://doi.org/10.1016/j.petrol.2019.106223) |
+| Version / download date | 2.0.0 (`dataset.ini`), git commit `c86cc7c`, downloaded 23 Nov 2026 |
+| What one file is | One **instance**: a continuous recording of one well, 1 row per second, labelled by Petrobras experts |
+| Size (real only) | 1,119 instances from 40 wells · 32.9 M rows (seconds) ≈ 9,131 hours ≈ 380 well-days · 29 columns (27 sensors + `class` + `state`), plus a `timestamp` index |
+| Instances per event | 0 (normal): 594 · 1: 4 · 2: 22 · 3: 32 · 4: 343 · 5: 11 · 6: 6 · 7: 36 · 8: 14 · 9: 57 |
+| Time span | 30 Aug 2011 → 26 Sep 2023. Most instances are from 2014 (177) and 2017 (726). |
+| Instance length (median) | Normal 6 h · events 2, 4, 6 ≈ 3 h · events 3, 5, 9 ≈ 6–9 h · event 1 ≈ 17 h · event 7 ≈ 46 h · event 8 ≈ 79 h |
+| Sampling frequency | 1 Hz. No gaps > 1 s and no duplicated timestamps **inside** an instance. |
+| Sensors | 27: pressures [Pa], temperatures [°C], flows [m³/s], choke openings [%], valve states (`ESTADO-*`) |
+| Labels | `class`: 0 normal, 101–109 transient (the event is developing), 1–9 steady state (the event is fully developed); events 3 and 4 have no transient. `state`: operating status of the well (open, shut-in, …), not a label. |
+| Split used | Group split by well (ADR 0002): 28 train wells (749 instances), 12 test wells (370 instances) |
 
 ## Known quality issues (from EDA)
 
-| # | Issue | Columns & Size | Handling |
+| # | Issue | Evidence | How we handle it |
 |---|---|---|---|
-| 1 | **Event sangat tidak seimbang.** Event 4 mendominasi. | Event 0: 594 · 4: 343 · 9: 57 · 7: 36 · 3: 32 · 2: 22 · 8: 14 · 5: 11 · 6: 6 · 1: 4 | Recall gabungan (pooled) akan didominasi event 4. Laporkan juga **macro recall** (rata-rata per event). |
-| 2 | **Banyak sensor "ada" tapi mati (konstan).** | P-PDG: ada 73 %, hidup 16 % · QGL: ada 40 %, hidup 13 % · T-PDG: 50 % vs 21 % · semua ESTADO-*: hidup < 1 % | Definisikan **alive = missing < 20 % dan frozen < 99 %**. Ganti P-PDG di baseline. |
-| 3 | **Ketersediaan sensor berbeda per event.** | P-PDG hidup 97 % di event 3, tapi 8 % di event 0 · QGL hidup 100 % di event 8, 1 % di event 0 · T-JUS-CKP hidup 0 % di event 8 | **Risiko shortcut**: model bisa belajar "sensor X ada → event Y", bukan fisika. Hati-hati dengan fitur missing-indicator. |
-| 4 | **Data normal hanya dari 9 well.** | Event 0 dari WELL-00001 s/d 00008 dan 00019; di test hanya 4 well | False alarm per well-day diukur dari 4 well saja. CI-nya akan lebar. |
-| 5 | **Event 9: 75 % instance tidak punya label event sama sekali** (hanya 0/NaN). | 43 dari 57 | `per_event_table` melewati instance ini tanpa memberi tahu. Harus dihitung dan dilaporkan. |
-| 6 | **Banyak instance tidak pernah sampai steady state.** | Tanpa steady: event 9 = 95 %, 7 = 86 %, 2 = 50 %, 5 = 36 %, 8 = 14 % | Lead time = steady − alert jadi **tidak terdefinisi** untuk instance ini. Sekarang mereka dihitung "gagal" di recall@lead. Definisi perlu diperbaiki (lihat bagian 4). |
-| 7 | **Sekitar 17–34 % label `class` NaN, termasuk di data normal.** | Median `unknown_label_share`: event 0 ≈ 0,2; event 4 ≈ 0,3; event 6 ≈ 0,4 | Cari tahu posisinya (awal, akhir, atau tersebar). Minute tanpa label tidak dinilai. |
-| 8 | **Event 3 dan 4 punya panjang yang hampir tetap.** | Steady event 3 ≈ 297–300 menit; event 4 ≈ 116–120 menit | Window ini hasil kurasi manusia, bukan kejadian alami. Jangan menyimpulkan "event 4 berlangsung 2 jam". |
-| 9 | **Satu well mendominasi.** | WELL-00002 = 326 instance (29 %), 112 di antaranya event 4 | Bootstrap per well itu wajib. Pertimbangkan juga metrik per well. |
-| 10 | **Test sangat tipis untuk beberapa event.** | Instance test: event 1 = 1, 3 = 1, 7 = 1, 8 = 2, 2 = 3, 6 = 3. Event 4 = 172 dari 370 instance test | Recall event 1/3/7 di test hanya bisa 0 % atau 100 %. Tandai "low confidence (n < 5)". |
-| 11 | **Sensor hidup paling stabil**: T-TPT (90 %), P-TPT (82 %), P-ANULAR (82 %), P-MON-CKP (64 %), P-JUS-CKGL (59 %), T-JUS-CKP (50 %). | | Kandidat variabel baseline dan fitur. |
-| 12 | **Empat sensor kosong di semua instance real**: P-MON-SDV-P, P-JUS-BS, QBS, PT-P. Dua hampir kosong: P-MON-CKGL, P-JUS-CKP, T-MON-CKP (≤ 1,3 %). | | Buang dari fitur. Catat di data card. |
+| 1 | **Events are very imbalanced.** | Event 4 is 343 of the 525 event instances (65%). Events 1 and 6 have only 4 and 6 instances. | Report macro recall (mean over events) next to pooled recall. |
+| 2 | **"Present" does not mean "usable".** Many sensors have values but never move. | P-PDG is non-null in 73% of instances but alive in only 16% (8% of normal ones). QGL: 40% vs 13%. All `ESTADO-*`: alive in < 1%. | A sensor is *alive* if < 20% missing **and** < 99% frozen. P-PDG is dropped from the baseline. |
+| 3 | **Sensor availability depends on the event.** | P-PDG alive in 97% of event-3 vs 8% of normal instances; QGL in 100% of event-8 vs 1% of normal. A tree that only sees which sensors are alive scores 0.58 balanced accuracy (GroupKFold, folds 0.50–0.76). | Shortcut risk. No missing-indicator features; check SHAP for availability-driven features. |
+| 4 | **Normal data comes from only 9 wells.** | WELL-00001…00008 and 00019; 4 of them in test (≈ 39 well-days). | False alarms per well-day get wide CIs. |
+| 5 | **Some event instances carry no event label.** | 43 of 57 event-9 instances contain only 0/NaN. | Counted and reported, not scored (ADR 0005). |
+| 6 | **Many event instances never reach steady state.** | No steady state: event 9 = 95%, 7 = 86%, 2 = 50%, 5 = 36%, 8 = 14%. | Lead time is defined only where a steady state exists (ADR 0005). |
+| 7 | **The first hour of every instance is unlabelled.** | Median 60 unlabelled minutes at the start of every event type; overall 17–34% of `class` is NaN. | Unlabelled minutes feed rolling features but are never scored. |
+| 8 | **Consecutive instances of a well overlap by about 1 hour.** | 910 of 1,119 instances start ≈ 1 h before the previous one of the same well ends (median overlap 0.98 h), almost always within the same event folder (903 of 910). This is the unlabelled first hour of #7. | Never score the same minute twice: false alarms are counted on labelled normal minutes only (ADR 0005). Overlap never crosses train/test, because the split is by well. |
+| 9 | **Events 3 and 4 have almost fixed lengths.** | Steady state: event 3 ≈ 297–300 min, event 4 ≈ 116–120 min. | These windows are curated, not natural durations. We do not interpret them as how long the event lasts. |
+| 10 | **One well dominates.** | WELL-00002 holds 326 of 1,119 instances (29%), 112 of them event 4. | Bootstrap CIs resample wells, not instances. |
+| 11 | **The test set is thin for some events.** | Test instances: events 1, 3, 7 = 1 each; event 8 = 2; events 2, 6 = 3. Event 4 = 172 of 370. | Per-event results with n < 5 are flagged *low confidence*. |
+| 12 | **Some sensors are empty.** | P-MON-SDV-P, P-JUS-BS, QBS and PT-P are empty in every real instance; P-MON-CKGL, P-JUS-CKP and T-MON-CKP are alive in ≤ 1.3%. | Excluded from features. |
 
-> Catatan cara membaca `frozen_*`: kalau sensor 100 % NaN, `diff() == 0` bernilai False, jadi frozen = 0. Karena itu **frozen harus selalu dibaca bersama missing**. Itulah alasan definisi *alive* di atas.
+> How to read `frozen_*`: a sensor that is 100% NaN has `diff() == 0` False everywhere, so it looks "not frozen". Always read frozen together with missing. That is why *alive* uses both.
+
+Most-alive sensors (share of instances): T-TPT 90% · P-TPT 82% · P-ANULAR 82% · P-MON-CKP 64% · P-JUS-CKGL 59% · T-JUS-CKP 50%. These are the feature candidates.
 
 ## What this data cannot support
 
-Ada keterbatasan variable dimana berdasarkan data:
-1. Empat sensor kosong di semua instance real: P-MON-SDV-P, P-JUS-BS, QBS, PT-P.
-2. Dua hampir kosong: P-MON-CKGL, P-JUS-CKP, T-MON-CKP (di bawah 1,3%).
--
+- **Per-event conclusions for events 1, 3 and 7 on the test set.** Each has a single test instance, so its recall is either 0% or 100%.
+- **Lead time ≥ 60 min for event 6.** No event-6 instance has a transient that long.
+- **Lead time for most event-7 and event-9 instances**, because they never reach steady state. We can only say whether they were detected.
+- **Claims about how long events 3 and 4 last**, because their windows were cut to fixed lengths.
+- **Strong claims about the false-alarm rate on new wells**, because normal data comes from 9 wells (4 in test).
+- **Anything that needs the empty sensors** listed in issue #12.

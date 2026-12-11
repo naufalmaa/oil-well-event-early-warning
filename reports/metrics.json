@@ -1,0 +1,223 @@
+{
+  "baseline": {
+    "k": 3.0,
+    "test": {
+      "event_recall_ci": [
+        0.05851063829787234,
+        0.01507537688442211,
+        0.2334859154929576
+      ],
+      "median_lead_time_ci": [
+        32.0,
+        13.0,
+        9974.0
+      ],
+      "per_event": {
+        "1": {
+          "n": 1,
+          "n_wells": 1,
+          "n_with_steady": 1,
+          "recall": 0.0,
+          "median_lead": null,
+          "median_delay": null,
+          "low_confidence": true
+        },
+        "2": {
+          "n": 3,
+          "n_wells": 2,
+          "n_with_steady": 2,
+          "recall": 1.0,
+          "median_lead": 22.5,
+          "median_delay": null,
+          "low_confidence": true
+        },
+        "3": {
+          "n": 1,
+          "n_wells": 1,
+          "n_with_steady": 1,
+          "recall": 0.0,
+          "median_lead": null,
+          "median_delay": null,
+          "low_confidence": true
+        },
+        "4": {
+          "n": 172,
+          "n_wells": 4,
+          "n_with_steady": 172,
+          "recall": 0.023,
+          "median_lead": null,
+          "median_delay": 72.0,
+          "low_confidence": false
+        },
+        "5": {
+          "n": 4,
+          "n_wells": 1,
+          "n_with_steady": 3,
+          "recall": 0.75,
+          "median_lead": 35.0,
+          "median_delay": null,
+          "low_confidence": true
+        },
+        "6": {
+          "n": 3,
+          "n_wells": 1,
+          "n_with_steady": 3,
+          "recall": 0.0,
+          "median_lead": null,
+          "median_delay": null,
+          "low_confidence": true
+        },
+        "7": {
+          "n": 1,
+          "n_wells": 1,
+          "n_with_steady": 1,
+          "recall": 0.0,
+          "median_lead": null,
+          "median_delay": null,
+          "low_confidence": true
+        },
+        "8": {
+          "n": 2,
+          "n_wells": 2,
+          "n_with_steady": 2,
+          "recall": 0.5,
+          "median_lead": 9974.0,
+          "median_delay": null,
+          "low_confidence": true
+        },
+        "9": {
+          "n": 1,
+          "n_wells": 1,
+          "n_with_steady": 1,
+          "recall": 0.0,
+          "median_lead": null,
+          "median_delay": null,
+          "low_confidence": true
+        }
+      },
+      "event_recall": 0.05851063829787234,
+      "macro_event_recall": 0.25255555555555553,
+      "median_lead_time_min": 32.0,
+      "median_detection_delay_min": 72.0,
+      "false_alarms_per_well_day": 0.0,
+      "recall_at_lead": {
+        "1": 0.38461538461538464,
+        "5": 0.38461538461538464,
+        "15": 0.3076923076923077,
+        "30": 0.23076923076923078,
+        "60": 0.07692307692307693
+      },
+      "n_events": 188,
+      "n_unlabeled_event_instances": 18
+    },
+    "train": {
+      "event_recall_ci": [
+        0.19047619047619047,
+        0.07037509454492379,
+        0.42860843819393035
+      ],
+      "median_lead_time_ci": [
+        186.0,
+        97.0,
+        1648.0
+      ],
+      "per_event": {
+        "1": {
+          "n": 3,
+          "n_wells": 2,
+          "n_with_steady": 3,
+          "recall": 0.333,
+          "median_lead": 97.0,
+          "median_delay": null,
+          "low_confidence": true
+        },
+        "2": {
+          "n": 19,
+          "n_wells": 5,
+          "n_with_steady": 9,
+          "recall": 0.895,
+          "median_lead": 100.0,
+          "median_delay": null,
+          "low_confidence": false
+        },
+        "3": {
+          "n": 31,
+          "n_wells": 1,
+          "n_with_steady": 31,
+          "recall": 0.742,
+          "median_lead": null,
+          "median_delay": 66.0,
+          "low_confidence": false
+        },
+        "4": {
+          "n": 171,
+          "n_wells": 3,
+          "n_with_steady": 171,
+          "recall": 0.018,
+          "median_lead": null,
+          "median_delay": 50.0,
+          "low_confidence": false
+        },
+        "5": {
+          "n": 7,
+          "n_wells": 2,
+          "n_with_steady": 4,
+          "recall": 0.286,
+          "median_lead": 242.5,
+          "median_delay": null,
+          "low_confidence": false
+        },
+        "6": {
+          "n": 3,
+          "n_wells": 1,
+          "n_with_steady": 3,
+          "recall": 0.333,
+          "median_lead": -4.0,
+          "median_delay": null,
+          "low_confidence": true
+        },
+        "7": {
+          "n": 35,
+          "n_wells": 5,
+          "n_with_steady": 4,
+          "recall": 0.0,
+          "median_lead": null,
+          "median_delay": null,
+          "low_confidence": false
+        },
+        "8": {
+          "n": 12,
+          "n_wells": 7,
+          "n_with_steady": 10,
+          "recall": 0.75,
+          "median_lead": 1933.0,
+          "median_delay": null,
+          "low_confidence": false
+        },
+        "9": {
+          "n": 13,
+          "n_wells": 6,
+          "n_with_steady": 2,
+          "recall": 0.0,
+          "median_lead": null,
+          "median_delay": null,
+          "low_confidence": false
+        }
+      },
+      "event_recall": 0.19047619047619047,
+      "macro_event_recall": 0.373,
+      "median_lead_time_min": 186.0,
+      "median_detection_delay_min": 65.5,
+      "false_alarms_per_well_day": 0.08317586579640066,
+      "recall_at_lead": {
+        "1": 0.5714285714285714,
+        "5": 0.5714285714285714,
+        "15": 0.5714285714285714,
+        "30": 0.5714285714285714,
+        "60": 0.5428571428571428
+      },
+      "n_events": 294,
+      "n_unlabeled_event_instances": 25
+    }
+  }
+}

@@ -19,7 +19,11 @@ from ..config import cli_config
 from ..evaluation.events import apply_alert_rule, false_alarms_per_well_day, summarize
 
 
-def zscore_score(minutes: pd.DataFrame, variables: list[str], window: int = 60) -> pd.Series:
+def zscore_score(
+    minutes: pd.DataFrame, variables: list[str], window: int = 60, min_std_frac: float = 0.01
+) -> pd.Series:
+    """Max |z| over variables. The trailing std is floored at `min_std_frac` x |trailing mean|
+    so an almost-flat sensor cannot produce huge z-values from tiny changes (ADR 0004)."""
     scores = []
     for _, g in minutes.groupby("instance_id", sort=False):
         z_abs = []
@@ -28,7 +32,9 @@ def zscore_score(minutes: pd.DataFrame, variables: list[str], window: int = 60) 
             if col not in g or g[col].isna().all():
                 continue
             prev = g[col].shift(1).rolling(window, min_periods=window // 2)
-            z = (g[col] - prev.mean()) / prev.std().replace(0, np.nan)
+            mean = prev.mean()
+            std = prev.std().clip(lower=min_std_frac * mean.abs()).replace(0, np.nan)
+            z = (g[col] - mean) / std
             z_abs.append(z.abs())
         s = pd.concat(z_abs, axis=1).max(axis=1) if z_abs else pd.Series(np.nan, index=g.index)
         scores.append(s)
@@ -48,11 +54,13 @@ def alerts_for(
 
 def choose_k(minutes, score, budget, persistence, cooldown, grid=None) -> float:
     """Smallest k whose false-alarm rate on normal instances is within budget."""
-    grid = np.arange(2.0, 15.01, 0.5) if grid is None else grid
+    if grid is None:
+        grid = np.r_[np.arange(2.0, 20.0, 0.5), np.arange(20.0, 101.0, 5.0)]
     for k in grid:
         m = minutes.assign(alert=alerts_for(minutes, score, k, persistence, cooldown))
         if false_alarms_per_well_day(m) <= budget:
             return float(k)
+    print(f"WARNING: no k on the grid meets the budget of {budget}/well-day; using k={grid[-1]}")
     return float(grid[-1])
 
 
